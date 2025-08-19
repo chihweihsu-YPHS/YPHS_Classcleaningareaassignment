@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>延平中學清潔分配管理系統</title>
+  <style>
+      body {
+          font-family: 'Microsoft JhengHei', sans-serif;
+          margin: 0;
+          padding: 20px;
+          background-color: #f5f5f5;
+      }
+      .header {
+          text-align: center;
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: white;
+          padding: 20px;
+          border-radius: 10px;
+          margin-bottom: 30px;
+      }
+      .tabs {
+          display: flex;
+          background: white;
+          border-radius: 10px;
+          overflow: hidden;
+          box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+          margin-bottom: 20px;
+      }
+      .tab {
+          flex: 1;
+          padding: 15px;
+          text-align: center;
+          cursor: pointer;
+          background: #f8f9fa;
+          border: none;
+          font-size: 16px;
+          font-weight: bold;
+          transition: all 0.3s;
+      }
+      .tab.active {
+          background: #4CAF50;
+          color: white;
+      }
+      .tab:hover {
+          background: #e9ecef;
+      }
+      .tab.active:hover {
+          background: #45a049;
+      }
+      .content {
+          display: none;
+          background: white;
+          border-radius: 10px;
+          padding: 20px;
+          box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      }
+      .content.active {
+          display: block;
+      }
+      .grade-section {
+          margin-bottom: 30px;
+      }
+      .grade-title {
+          background: #2196F3;
+          color: white;
+          padding: 12px 20px;
+          border-radius: 8px;
+          font-size: 18px;
+          font-weight: bold;
+          margin-bottom: 15px;
+      }
+      .class-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+          gap: 15px;
+      }
+      .class-card {
+          border: 2px solid #e0e0e0;
+          border-radius: 8px;
+          padding: 15px;
+          background: #fafafa;
+          transition: all 0.3s;
+      }
+      .class-card:hover {
+          border-color: #4CAF50;
+          box-shadow: 0 4px 12px rgba(76, 175, 80, 0.2);
+      }
+      .class-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 10px;
+          padding-bottom: 8px;
+          border-bottom: 1px solid #ddd;
+      }
+      .class-name {
+          font-size: 18px;
+          font-weight: bold;
+          color: #333;
+      }
+      .teacher-name {
+          color: #666;
+          font-size: 14px;
+      }
+      .room-number {
+          background: #FF9800;
+          color: white;
+          padding: 4px 8px;
+          border-radius: 4px;
+          font-size: 12px;
+      }
+      .area-section {
+          margin: 8px 0;
+      }
+      .area-title {
+          font-weight: bold;
+          color: #555;
+          margin-bottom: 5px;
+          display: flex;
+          align-items: center;
+      }
+      .area-content {
+          background: white;
+          padding: 8px;
+          border-radius: 4px;
+          border-left: 4px solid #4CAF50;
+          font-size: 14px;
+          line-height: 1.4;
+      }
+      .no-outside {
+          background: #ffebee;
+          color: #c62828;
+          padding: 8px 10px;
+          border-radius: 4px;
+          font-size: 14px;
+          font-weight: bold;
+          text-align: center;
+          margin-top: 10px;
+      }
+      .search-box {
+          margin-bottom: 20px;
+          padding: 12px;
+          width: 100%;
+          border: 2px solid #ddd;
+          border-radius: 8px;
+          font-size: 16px;
+          box-sizing: border-box;
+      }
+      .search-box:focus {
+          border-color: #4CAF50;
+          outline: none;
+      }
+      .summary-card {
+          background: #f8f9fa;
+          border-left: 5px solid #2196F3;
+          padding: 15px;
+          margin-bottom: 15px;
+          border-radius: 5px;
+      }
+      .summary-title {
+          font-weight: bold;
+          color: #2196F3;
+          margin-bottom: 8px;
+          font-size: 16px;
+      }
+      .summary-content {
+          font-size: 14px;
+          line-height: 1.5;
+      }
+      .print-btn {
+          background: #4CAF50;
+          color: white;
+          border: none;
+          padding: 10px 20px;
+          border-radius: 5px;
+          cursor: pointer;
+          margin: 10px 5px;
+          font-size: 14px;
+      }
+      .print-btn:hover {
+          background: #45a049;
+      }
+      .floor-plan {
+          text-align: center;
+          margin: 20px 0;
+          padding: 15px;
+          background: #f0f8ff;
+          border-radius: 8px;
+          border: 2px dashed #2196F3;
+      }
+      .floor-plan img {
+          max-width: 100%;
+          height: auto;
+          border-radius: 5px;
+          box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      }
+      .upload-area {
+          border: 2px dashed #ccc;
+          padding: 20px;
+          text-align: center;
+          border-radius: 8px;
+          margin: 15px 0;
+          cursor: pointer;
+          transition: all 0.3s;
+      }
+      .upload-area:hover {
+          border-color: #4CAF50;
+          background: #f0f8ff;
+      }
+      @media print {
+          .tabs, .search-box, .print-btn, .upload-area { display: none; }
+          .content { display: block !important; }
+      }
+  </style>
+</head>
+<body>
+  <div class="header">
+      <h1>台北市私立延平高級中學</h1>
+      <h2>清潔區域分配管理系統</h2>
+      <p>衛生組 - 清潔區域責任分配表</p>
+  </div>
+
+  <input type="text" class="search-box" placeholder="搜尋班級、導師姓名或教室編號..." id="searchBox">
+
+  <div class="tabs">
+      <button class="tab active" onclick="showContent('junior')">國中部</button>
+      <button class="tab" onclick="showContent('senior')">高中部</button>
+      <button class="tab" onclick="showContent('summary')">區域總覽</button>
+      <button class="tab" onclick="showContent('floorplan')">校園平面圖</button>
+  </div>
+
+  <div id="junior" class="content active">
+      <button class="print-btn" onclick="window.print()">列印國中部清潔表</button>
+      
+      <div class="grade-section">
+          <div class="grade-title">國中一年級 (7年級)</div>
+          <div class="class-grid">
+              <div class="class-card">
+                  <div class="class-header">
+                      <div>
+                          <div class="class-name">701班</div>
+                          <div class="teacher-name">導師：丁雲嬋</div>
+                      </div>
+                      <div class="room-number">406</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🏠 公區負責</div>
+                      <div class="area-content">406空地(含欄杆矮牆)、消防設備、電梯區(含玻璃電梯門)</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🌍 外掃區域</div>
+                      <div class="area-content">A梯1F-B1樓梯、B1空地(以福利社入口為界)。國文、自然科、總務處外走廊洗手台、地面、桌椅、花台、班級聯絡箱</div>
+                  </div>
+              </div>
+
+              <div class="class-card">
+                  <div class="class-header">
+                      <div>
+                          <div class="class-name">702班</div>
+                          <div class="teacher-name">導師：林育丞</div>
+                      </div>
+                      <div class="room-number">407</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🏠 公區負責</div>
+                      <div class="area-content">4C洗手台及周邊地面、飲水機</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🌍 外掃區域</div>
+                      <div class="area-content">B1地面走廊及周邊設備、沙發(B06、B07走廊)、女教師休息室、童軍教室(地板、擦桌子、倒垃圾)、室外側採光區</div>
+                  </div>
+              </div>
+
+              <div class="class-card">
+                  <div class="class-header">
+                      <div>
+                          <div class="class-name">703班</div>
+                          <div class="teacher-name">導師：曾薇</div>
+                      </div>
+                      <div class="room-number">408</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🏠 公區負責</div>
+                      <div class="area-content">408空地(含設備)、消防設備、D梯4F-3F(含梯間木門、扶手)</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🌍 外掃區域</div>
+                      <div class="area-content">綜合大樓B1：B1走廊、1F-B1樓梯A、1F-2F樓梯A、B1、1樓、2樓梯廳A</div>
+                  </div>
+              </div>
+
+              <div class="class-card">
+                  <div class="class-header">
+                      <div>
+                          <div class="class-name">704班</div>
+                          <div class="teacher-name">導師：羅雅如</div>
+                      </div>
+                      <div class="room-number">501</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🏠 公區負責</div>
+                      <div class="area-content">501空地(含設備)、A梯5F-4F(含梯間木門、扶手)、消防設備</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🌍 外掃區域</div>
+                      <div class="area-content">室外第二塊籃球場至新大樓三大柱子回收球欄(含圍牆內植栽)為界、跑道、綠色地面、排水溝、風雨走廊、學務處後小花園</div>
+                  </div>
+              </div>
+
+              <div class="class-card">
+                  <div class="class-header">
+                      <div>
+                          <div class="class-name">705班</div>
+                          <div class="teacher-name">導師：林雅萱</div>
+                      </div>
+                      <div class="room-number">502</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🏠 公區負責</div>
+                      <div class="area-content">5B洗手台、拖把槽及周邊地面</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🌍 外掃區域</div>
+                      <div class="area-content">面對司令台下右側圍牆：B梯前大階梯扶手往下至室外第二塊籃球場圍牆為界，(跑道、樹下綠色地面、籃排球場、落葉垃圾桶(需蓋好蓋子)、移動式排球架地面</div>
+                  </div>
+              </div>
+
+              <div class="class-card">
+                  <div class="class-header">
+                      <div>
+                          <div class="class-name">706班</div>
+                          <div class="teacher-name">導師：蔡佳真</div>
+                      </div>
+                      <div class="room-number">503</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🏠 公區負責</div>
+                      <div class="area-content">503空地(含欄杆矮牆)、飲水機</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🌍 外掃區域</div>
+                      <div class="area-content">面對司令台下中間：B梯前階梯、左右階梯扶手往前至室外第二塊籃球場為界，跑道、綠色地面、籃排球場、掃具儲物櫃(需排列整齊清潔且關門)</div>
+                  </div>
+              </div>
+
+              <div class="class-card">
+                  <div class="class-header">
+                      <div>
+                          <div class="class-name">707班</div>
+                          <div class="teacher-name">導師：鄧瑾瑜</div>
+                      </div>
+                      <div class="room-number">504</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🏠 公區負責</div>
+                      <div class="area-content">504空地(含廁前空地，欄杆矮牆)、消防設備、B梯5F-4F(含梯間木門、扶手)</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🌍 外掃區域</div>
+                      <div class="area-content">新後花園、無障礙坡道：無障礙坡道(地面、扶手、植栽)、新後花園(地面、大流理槽、子母垃圾車)</div>
+                  </div>
+              </div>
+
+              <div class="class-card">
+                  <div class="class-header">
+                      <div>
+                          <div class="class-name">708班</div>
+                          <div class="teacher-name">導師：張瑩瑄</div>
+                      </div>
+                      <div class="room-number">505</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🏠 公區負責</div>
+                      <div class="area-content">505空地(含廁前空地，欄杆矮牆)、消防設備、C梯5F-4F(含梯間木門、扶手)</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🌍 外掃區域</div>
+                      <div class="area-content">綜合大樓1樓：穿堂(梯廳到風雨走廊口、排水溝為界)、體育組辦公室、健康中心、晤談室、體育器材室(內)</div>
+                  </div>
+              </div>
+
+              <div class="class-card">
+                  <div class="class-header">
+                      <div>
+                          <div class="class-name">709班</div>
+                          <div class="teacher-name">導師：李昇庭</div>
+                      </div>
+                      <div class="room-number">506</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🏠 公區負責</div>
+                      <div class="area-content">506空地(含欄杆矮牆)、消防設備、電梯區(含電梯門)</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🌍 外掃區域</div>
+                      <div class="area-content">綜合大樓1樓：學務處：地面、垃圾回收箱、門窗、公桌面及設備；1F走廊：體育組到社會科辦公室外；1-2F樓梯B(掃具區整齊清潔)</div>
+                  </div>
+              </div>
+
+              <div class="class-card">
+                  <div class="class-header">
+                      <div>
+                          <div class="class-name">710班</div>
+                          <div class="teacher-name">導師：徐采寧</div>
+                      </div>
+                      <div class="room-number">507</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🏠 公區負責</div>
+                      <div class="area-content">5C洗手台及周邊地面、飲水機</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🌍 外掃區域</div>
+                      <div class="area-content">綜合大樓：二樓油印室、202、207多元教室(擦桌子、排桌椅、地板(拖地)、黑板、板溝、講桌)</div>
+                  </div>
+              </div>
+
+              <div class="class-card">
+                  <div class="class-header">
+                      <div>
+                          <div class="class-name">711班</div>
+                          <div class="teacher-name">導師：韓蕙蓮</div>
+                      </div>
+                      <div class="room-number">508</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🏠 公區負責</div>
+                      <div class="area-content">508旁邊空地、消防設備、D梯5F-4F(含梯間木門、扶手)</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🌍 外掃區域</div>
+                      <div class="area-content">綜合大樓1樓：視聽教室及社會科辦公室(內)：地面、回收物、門窗、桌椅及辦公室內設備、垃圾桶；1F梯廳B、洗手台、飲水機</div>
+                  </div>
+              </div>
+          </div>
+      </div>
+
+      <div class="grade-section">
+          <div class="grade-title">國中二年級 (8年級)</div>
+          <div class="class-grid">
+              <div class="class-card">
+                  <div class="class-header">
+                      <div>
+                          <div class="class-name">801班</div>
+                          <div class="teacher-name">導師：楊雅婷</div>
+                      </div>
+                      <div class="room-number">405</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🏠 公區負責</div>
+                      <div class="area-content">405空地(含廁前空地，欄杆矮牆)、消防設備、C梯4F-3F(含梯間木門、扶手)</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🌍 外掃區域</div>
+                      <div class="area-content">風雨操場：面對5、11籃球框後三大柱子為界-籃球場內、跑道、花圃、綠色地面(落葉、垃圾、回收物等)至排水溝界。(人行道邊)</div>
+                  </div>
+              </div>
+
+              <div class="class-card">
+                  <div class="class-header">
+                      <div>
+                          <div class="class-name">802班</div>
+                          <div class="teacher-name">導師：詹恆隆</div>
+                      </div>
+                      <div class="room-number">404</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🏠 公區負責</div>
+                      <div class="area-content">404空地(含廁前空地，欄杆矮牆)、B梯4F-3F(含梯間木門、扶手)</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🌍 外掃區域</div>
+                      <div class="area-content">綜合大樓校門口內外地面：地面(校門口外地磚、以天井階梯牆面(花圃內垃圾)、校門內地板-視聽教室、梯廳為界)、1F儲藏室(便當室)</div>
+                  </div>
+              </div>
+
+              <div class="class-card">
+                  <div class="class-header">
+                      <div>
+                          <div class="class-name">803班</div>
+                          <div class="teacher-name">導師：賴盈如</div>
+                      </div>
+                      <div class="room-number">403</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🏠 公區負責</div>
+                      <div class="area-content">403空地(含欄杆矮牆)、飲水機</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🌍 外掃區域</div>
+                      <div class="area-content">面對司令台下左側：C梯前階梯、C梯前階梯扶手往下至室外第二塊籃球場為界(含圍牆內植栽)，跑道、綠色地面、風雨走廊、籃排球場</div>
+                  </div>
+              </div>
+
+              <div class="class-card">
+                  <div class="class-header">
+                      <div>
+                          <div class="class-name">804班</div>
+                          <div class="teacher-name">導師：林旺進</div>
+                      </div>
+                      <div class="room-number">402</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🏠 公區負責</div>
+                      <div class="area-content">4B洗手台、拖把槽及周邊地面</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🌍 外掃區域</div>
+                      <div class="area-content">南側辦公室：從國文科至自然科辦公室（門窗、地板、碎紙回收、設備）(內)、垃圾桶、回收箱(外)</div>
+                  </div>
+              </div>
+
+              <div class="class-card">
+                  <div class="class-header">
+                      <div>
+                          <div class="class-name">805班</div>
+                          <div class="teacher-name">導師：汪琇逸</div>
+                      </div>
+                      <div class="room-number">401</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🏠 公區負責</div>
+                      <div class="area-content">401空地(含設備)、消防設備、A梯4F-3F(含梯間木門、扶手)</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🌍 外掃區域</div>
+                      <div class="area-content">西南側辦公室：油印室、教務處、總務處辦公室（門窗、地板、垃圾桶、一般與紙類回收箱、碎紙回收、設備）</div>
+                  </div>
+              </div>
+
+              <div class="class-card">
+                  <div class="class-header">
+                      <div>
+                          <div class="class-name">806班</div>
+                          <div class="teacher-name">導師：張哲誌</div>
+                      </div>
+                      <div class="room-number">306</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🏠 公區負責</div>
+                      <div class="area-content">306空地(含欄杆矮牆)、消防設備、電梯區(含電梯門)</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🌍 外掃區域</div>
+                      <div class="area-content">數學科辦公室(內外)：地面、垃圾桶、回收物、門窗、桌椅、設備。辦公室外、電梯前、往操場通道的藝文走廊、花台、玻璃、107群組教室(擦桌子、排桌椅、地板)</div>
+                  </div>
+              </div>
+
+              <div class="class-card">
+                  <div class="class-header">
+                      <div>
+                          <div class="class-name">807班</div>
+                          <div class="teacher-name">導師：袁慧玲</div>
+                      </div>
+                      <div class="room-number">305</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🏠 公區負責</div>
+                      <div class="area-content">305空地(含廁前空地，欄杆矮牆)、C梯3F-2F(含梯間木門、扶手)</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🌍 外掃區域</div>
+                      <div class="area-content">中庭花園(含電梯旁木製樓梯、木製桌椅)、掃具儲物櫃、落葉垃圾桶</div>
+                  </div>
+              </div>
+
+              <div class="class-card">
+                  <div class="class-header">
+                      <div>
+                          <div class="class-name">808班</div>
+                          <div class="teacher-name">導師：張思韻</div>
+                      </div>
+                      <div class="room-number">304</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🏠 公區負責</div>
+                      <div class="area-content">304空地(含廁前空地，欄杆矮牆)、消防設備、B梯3F-2F(含梯間木門、扶手)</div>
+                  </div>
+                  <div class="area-section">
+                      <div class="area-title">🌍 外掃區域</div>
+                      <div class="area-content">綜合大樓：二樓走廊及排水溝(梯廳出來至207)。英文科辦公室：地面、垃圾桶、回收桶、掃具整
